@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block page_label %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">YOUR FINANCES AT A GLANCE</div><h1>Good to see you, {{ customer.full_name.split()[0] }}<span class="wave">✦</span></h1><p>Here’s what’s happening with your account today.</p></div>
+  <a class="btn btn-primary quick-action" href="{{ url_for('banking.new_transaction', type='deposit') }}"><span>＋</span> New transaction</a>
+</div>
+<section class="balance-card">
+  <div class="balance-card-glow"></div><div class="balance-top"><span class="balance-label">TOTAL AVAILABLE BALANCE</span><span class="balance-status"><i></i> Account active</span></div>
+  <div class="balance-amount" aria-label="{{ customer.balance|inr(true) }}"><span class="currency-symbol" aria-hidden="true">₹</span>{{ customer.balance|inr|replace('₹', '') }}<span class="balance-currency">INR</span></div>
+  <div class="balance-bottom"><div><span class="balance-meta-label">ACCOUNT HOLDER</span><strong>{{ customer.full_name }}</strong></div><div><span class="balance-meta-label">ACCOUNT NUMBER</span><strong class="account-number">{{ customer.account_number }}</strong></div><div class="balance-card-mark">N</div></div>
+</section>
+<div class="action-grid">
+  <a class="action-tile" href="{{ url_for('banking.new_transaction', type='deposit') }}"><span class="action-icon deposit-icon">↓</span><span><strong>Deposit</strong><small>Add money to your account</small></span><b>↗</b></a>
+  <a class="action-tile" href="{{ url_for('banking.new_transaction', type='withdrawal') }}"><span class="action-icon withdraw-icon">↑</span><span><strong>Withdraw</strong><small>Move money out</small></span><b>↗</b></a>
+  <a class="action-tile" href="{{ url_for('banking.transaction_history') }}"><span class="action-icon history-icon">↻</span><span><strong>Activity</strong><small>Review your transactions</small></span><b>↗</b></a>
+</div>
+<div class="section-heading"><div><h2>Account snapshot</h2><p>Your activity since opening this account</p></div><a href="{{ url_for('banking.transaction_history') }}">View all activity <span>→</span></a></div>
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-heading"><span class="stat-dot cyan"></span>Total deposits</div><div class="stat-value">{{ analytics.total_deposits|inr }}</div><div class="stat-caption">All-time incoming funds</div></div>
+  <div class="stat-card"><div class="stat-heading"><span class="stat-dot navy"></span>Total withdrawals</div><div class="stat-value">{{ analytics.total_withdrawals|inr }}</div><div class="stat-caption">All-time outgoing funds</div></div>
+  <div class="stat-card"><div class="stat-heading"><span class="stat-dot mint"></span>Transactions</div><div class="stat-value">{{ analytics.transaction_count }}</div><div class="stat-caption">Recorded account activity</div></div>
+</div>
+<div class="section-heading recent-heading"><div><h2>Recent activity</h2><p>Your latest account movements</p></div></div>
+<div class="table-card">
+  {% if recent_transactions %}
+  <div class="table-responsive"><table class="table activity-table align-middle mb-0"><thead><tr><th>TRANSACTION</th><th>DATE</th><th>REFERENCE</th><th class="text-end">AMOUNT</th><th></th></tr></thead><tbody>
+  {% for item in recent_transactions %}<tr><td><span class="transaction-kind-icon {{ 'in-icon' if item.transaction_type == 'deposit' else 'out-icon' }}">{{ '↓' if item.transaction_type == 'deposit' else '↑' }}</span><span class="transaction-title">{{ item.description }}</span><small class="transaction-subtitle">{{ item.transaction_type|title }}</small></td><td>{{ item.created_at.strftime('%b %d, %Y') }}</td><td><span class="ref-code">{{ item.reference[:10]|upper }}</span></td><td class="text-end amount-cell {{ 'positive' if item.transaction_type == 'deposit' else '' }}">{{ '+' if item.transaction_type == 'deposit' else '−' }}{{ item.amount|inr }}</td><td class="text-end"><a class="row-arrow" aria-label="View receipt" href="{{ url_for('banking.receipt', transaction_id=item.id) }}">↗</a></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><span>↻</span><strong>No transactions yet</strong><p>Your account activity will appear here.</p><a href="{{ url_for('banking.new_transaction', type='deposit') }}">Record your first deposit</a></div>{% endif %}
+</div>
+<div class="section-heading chart-heading"><div><h2>Cash flow</h2><p>Deposits and withdrawals over the last six months</p></div><span class="chart-currency">Amounts in INR</span></div>
+<div class="chart-card"><canvas id="cashflowChart" role="img" aria-label="Monthly deposits and withdrawals in Indian Rupees"></canvas></div>
+<div class="notice-line"><span>ⓘ</span> This application is a demonstration and does not process real funds.</div>
+{% endblock %}
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+<script id="cashflow-chart-data" type="application/json">{{ chart_data|tojson }}</script>
+{% endblock %}

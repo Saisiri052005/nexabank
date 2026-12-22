@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Service unavailable{% endblock %}
+{% block auth_content %}
+<div class="auth-form-wrap">
+  <div class="auth-kicker">TEMPORARY SERVICE ISSUE</div>
+  <h2>We can’t reach your account right now</h2>
+  <p class="auth-subtitle">The database connection is unavailable. No transaction was confirmed. Please try again later.</p>
+  <a class="btn btn-primary w-100 auth-submit" href="{{ url_for('banking.home') }}">Return to NEXABANK</a>
+</div>
+{% endblock %}

@@ -1,0 +1,3 @@
+-- Use `python database/setup_local.py` to create the account with hidden
+-- password prompts and configure the local .env without printing secrets.
+-- Do not run a SQL file containing a placeholder password.

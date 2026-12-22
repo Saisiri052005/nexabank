@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block auth_content %}
+<div class="auth-form-wrap register-wrap">
+  <div class="auth-kicker">START YOUR JOURNEY</div>
+  <h2>Create your account</h2>
+  <p class="auth-subtitle">A smarter way to stay on top of your money.</p>
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="full_name">Full name</label>
+    <input class="form-control" id="full_name" name="full_name" maxlength="120" autocomplete="name" placeholder="Your name" value="{{ request.form.get('full_name', '') }}" required>
+    <label for="email">Email address</label>
+    <input class="form-control" id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" value="{{ request.form.get('email', '') }}" required>
+    <label for="phone">Phone number <span class="optional">(optional)</span></label>
+    <input class="form-control" id="phone" name="phone" maxlength="32" autocomplete="tel" placeholder="+1 555 000 0000" value="{{ request.form.get('phone', '') }}">
+    <label for="password">Password <span class="optional">12 characters minimum</span></label>
+    <input class="form-control" id="password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+    <label for="password_confirmation">Confirm password</label>
+    <input class="form-control" id="password_confirmation" name="password_confirmation" type="password" minlength="12" autocomplete="new-password" required>
+    <button class="btn btn-primary w-100 auth-submit" type="submit">Create account <span>→</span></button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</div>
+{% endblock %}

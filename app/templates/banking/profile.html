@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block page_label %}My profile{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">YOUR DETAILS</div><h1>My profile</h1><p>Keep your account information up to date.</p></div></div>
+<div class="profile-layout">
+  <div class="form-card profile-form-card">
+    <div class="profile-avatar">{{ customer.full_name[:1]|upper }}</div>
+    <h2 class="profile-form-title">Personal information</h2>
+    <p class="profile-form-caption">Your email is used to sign in and cannot be changed here.</p>
+    <form method="post" class="money-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="full_name">Full name</label><input class="form-control" id="full_name" name="full_name" maxlength="120" value="{{ customer.full_name }}" required>
+      <label for="email">Email address</label><input class="form-control readonly-input" id="email" value="{{ customer.email }}" readonly>
+      <label for="phone">Phone number</label><input class="form-control" id="phone" name="phone" maxlength="32" value="{{ customer.phone or '' }}" placeholder="Add a phone number">
+      <button class="btn btn-primary auth-submit" type="submit">Save changes <span>→</span></button>
+    </form>
+  </div>
+  <aside class="info-card"><div class="info-icon">◈</div><h3>Account details</h3><p>Your unique account information, created when you joined.</p><div class="info-divider"></div><div class="info-row"><span>Account number</span><strong>{{ customer.account_number }}</strong></div><div class="info-row"><span>Account opened</span><strong>{{ customer.account_created_at.strftime('%b %d, %Y') }}</strong></div><div class="info-row"><span>Account status</span><strong class="profile-active">● Active</strong></div></aside>
+</div>
+{% endblock %}

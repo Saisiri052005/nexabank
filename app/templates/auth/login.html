@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block auth_content %}
+<div class="auth-form-wrap">
+  <div class="auth-kicker">WELCOME BACK</div>
+  <h2>Sign in to your account</h2>
+  <p class="auth-subtitle">Your financial overview is just a moment away.</p>
+  <form method="post" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email address</label>
+    <input class="form-control" id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required>
+    <label for="password">Password</label>
+    <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn btn-primary w-100 auth-submit" type="submit">Sign in <span>→</span></button>
+  </form>
+  <p class="auth-switch">New to NEXABANK? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</div>
+{% endblock %}

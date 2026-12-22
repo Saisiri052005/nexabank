@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ transaction_type|title }}{% endblock %}
+{% block page_label %}Move money{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">ACCOUNT SERVICES</div><h1>{{ transaction_type|title }} money</h1><p>Record an account {{ transaction_type }} securely.</p></div>
+  <a class="btn btn-soft" href="{{ url_for('banking.dashboard') }}">← Back to overview</a>
+</div>
+<div class="money-layout">
+  <div class="form-card">
+    <div class="form-tabs"><a class="{{ 'selected' if transaction_type == 'deposit' else '' }}" href="{{ url_for('banking.new_transaction', type='deposit') }}">Deposit</a><a class="{{ 'selected' if transaction_type == 'withdrawal' else '' }}" href="{{ url_for('banking.new_transaction', type='withdrawal') }}">Withdraw</a></div>
+    <form method="post" class="money-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="transaction_type" value="{{ transaction_type }}">
+      <input type="hidden" name="submission_token" value="{{ submission_token }}">
+      <label for="amount">Amount</label>
+      <div class="amount-input"><span>₹</span><input id="amount" name="amount" inputmode="decimal" maxlength="16" placeholder="0.00" value="{{ request.form.get('amount', '') }}" required></div>
+      <div class="field-help">Enter an amount in INR. Maximum two decimal places.</div>
+      <label for="description">Description <span class="optional">(optional)</span></label>
+      <input class="form-control" id="description" name="description" maxlength="160" placeholder="e.g. Monthly savings" value="{{ request.form.get('description', '') }}">
+      <div class="available-box"><span>Available balance</span><strong>{{ customer.balance|inr(true) }}</strong></div>
+      <button class="btn btn-primary w-100 auth-submit" type="submit">Confirm {{ transaction_type }} <span>→</span></button>
+      <p class="secure-note">Transactions are recorded atomically and cannot create a negative balance.</p>
+    </form>
+  </div>
+  <aside class="info-card"><div class="info-icon">✦</div><h3>Move with confidence</h3><p>Your balance and transaction history are updated together, so your account records stay in sync.</p><div class="info-divider"></div><div class="info-row"><span>Account</span><strong>•••• {{ customer.account_number[-4:] }}</strong></div><div class="info-row"><span>Currency</span><strong>Indian Rupee (INR)</strong></div></aside>
+</div>
+{% endblock %}

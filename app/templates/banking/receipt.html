@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Transaction receipt{% endblock %}
+{% block page_label %}Receipt{% endblock %}
+{% block content %}
+<div class="page-heading no-print">
+  <div><div class="eyebrow">TRANSACTION RECORD</div><h1>Receipt</h1><p>Your transaction has been recorded.</p></div>
+  <button class="btn btn-primary quick-action" type="button" onclick="window.print()"><span>⎙</span> Print receipt</button>
+</div>
+<div class="receipt-wrap">
+  <div class="receipt-card">
+    <div class="receipt-brand"><span class="brand-mark">N</span><span>NEXABANK</span></div>
+    <div class="receipt-check">✓</div><div class="receipt-complete">TRANSACTION COMPLETE</div>
+    <h2>{{ transaction.transaction_type|title }}</h2>
+    <div class="receipt-amount">{{ '+' if transaction.transaction_type == 'deposit' else '−' }}{{ transaction.amount|inr(true) }}</div>
+    <div class="receipt-divider"></div>
+    <div class="receipt-row"><span>Status</span><strong>Completed</strong></div>
+    <div class="receipt-row"><span>Account holder</span><strong>{{ customer.full_name }}</strong></div>
+    <div class="receipt-row"><span>Account number</span><strong>{{ customer.account_number }}</strong></div>
+    <div class="receipt-row"><span>Description</span><strong>{{ transaction.description }}</strong></div>
+    <div class="receipt-row"><span>Date &amp; time</span><strong>{{ transaction.created_at.strftime('%b %d, %Y · %I:%M %p') }}</strong></div>
+    <div class="receipt-row"><span>Reference</span><strong class="receipt-reference">{{ transaction.reference|upper }}</strong></div>
+    <div class="receipt-row"><span>Balance after</span><strong>{{ transaction.balance_after|inr(true) }}</strong></div>
+    <div class="receipt-footer">Thank you for banking with NEXABANK.<br><small>Demonstration application · Not a bank statement</small></div>
+  </div>
+</div>
+<div class="receipt-actions no-print"><a href="{{ url_for('banking.transaction_history') }}">← Back to transactions</a><a href="{{ url_for('banking.dashboard') }}">Go to overview →</a></div>
+{% endblock %}

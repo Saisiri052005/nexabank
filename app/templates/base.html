@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b33">
+  <title>{% block title %}NEXABANK{% endblock %} · NEXABANK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+  {% if customer is defined %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('banking.dashboard') }}"><span class="brand-mark">N</span><span>NEXA<span class="brand-light">BANK</span></span></a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="{% if request.endpoint == 'banking.dashboard' %}active{% endif %}" href="{{ url_for('banking.dashboard') }}"><span class="nav-icon">⌂</span>Overview</a>
+        <a class="{% if request.endpoint == 'banking.new_transaction' %}active{% endif %}" href="{{ url_for('banking.new_transaction', type='deposit') }}"><span class="nav-icon">↗</span>Move money</a>
+        <a class="{% if request.endpoint == 'banking.transaction_history' %}active{% endif %}" href="{{ url_for('banking.transaction_history') }}"><span class="nav-icon">▤</span>Transactions</a>
+        <a class="{% if request.endpoint == 'banking.profile' %}active{% endif %}" href="{{ url_for('banking.profile') }}"><span class="nav-icon">◉</span>My profile</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="support-card"><span class="support-dot"></span><div><strong>Here for you</strong><small>Support when you need it</small></div></div>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="signout-button" type="submit"><span class="nav-icon">↪</span>Sign out</button>
+        </form>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">N</span> NEXABANK</div>
+        <div class="breadcrumb-label">Personal banking <span>/</span> {% block page_label %}Overview{% endblock %}</div>
+        <a class="profile-chip" href="{{ url_for('banking.profile') }}"><span class="avatar">{{ customer.full_name[:1]|upper }}</span><span class="profile-chip-name">{{ customer.full_name }}</span><span class="chevron">⌄</span></a>
+      </header>
+      <section class="content-area">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+  {% else %}
+  <main class="auth-layout">
+    <section class="auth-brand-panel">
+      <a class="brand brand-on-dark" href="{{ url_for('auth.login') }}"><span class="brand-mark">N</span><span>NEXA<span class="brand-light">BANK</span></span></a>
+      <div class="auth-pitch"><div class="eyebrow"><span></span> BANKING, REIMAGINED</div><h1>Your money.<br><span>Your momentum.</span></h1><p>A clearer view of your finances, with the tools to move confidently.</p></div>
+      <div class="auth-panel-footer">Built around clarity. Designed for you.</div>
+      <div class="decor-orbit orbit-one"></div><div class="decor-orbit orbit-two"></div>
+    </section>
+    <section class="auth-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="auth-flash">{% for category, message in messages %}<div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block auth_content %}{% endblock %}
+      <div class="auth-legal">Secure access · Your information stays protected</div>
+    </section>
+  </main>
+  {% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block page_scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
